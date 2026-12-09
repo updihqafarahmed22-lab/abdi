@@ -99,6 +99,35 @@ flutter pub get
 flutter run
 ```
 
+## Deploy the web app to Vercel
+
+The GitHub Actions workflow builds Flutter with the project's pinned Flutter
+version and deploys the web output to Vercel whenever a commit is pushed to
+`main`. This avoids relying on a Flutter SDK being preinstalled in Vercel's
+build environment.
+
+1. Sign in at [Vercel](https://vercel.com), import this GitHub repository as a
+   project, and note the project ID and team/account ID from the project's
+   settings.
+2. In the Vercel project's **Settings > Git**, set **Ignored Build Step** to
+   `exit 0`. Vercel does not have Flutter installed in its build environment;
+   the GitHub Actions workflow builds Flutter and deploys the result instead.
+3. Create a Vercel access token in **Account Settings > Tokens**.
+4. In the GitHub repository, open **Settings > Secrets and variables > Actions**
+   and add these repository secrets:
+   - `VERCEL_TOKEN`: the access token from step 3.
+   - `VERCEL_ORG_ID`: the team/account ID.
+   - `VERCEL_PROJECT_ID`: the Vercel project ID.
+5. In **Settings > Secrets and variables > Actions > Variables**, add
+   `VERCEL_DEPLOY_ENABLED` with value `true`.
+6. Run **Deploy to Vercel** from the **Actions** tab, or push a commit to
+   `main`. Future pushes to `main` deploy automatically.
+
+Keep the token only in GitHub Secrets; do not commit it to the repository.
+Firebase Authentication may also require the deployed Vercel domain to be
+added under **Authentication > Settings > Authorized domains** in Firebase
+Console.
+
 Admin profile Update/Delete actions modify Firestore profile records only.
 They do not change another user's Firebase Authentication email or delete the
 Firebase Authentication account; those privileged account operations require a
