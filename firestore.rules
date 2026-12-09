@@ -1,0 +1,124 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return signedIn() && request.auth.token.admin == true;
+    }
+
+    function validProfile(data) {
+      return data.keys().hasOnly(['name', 'email', 'createdAt'])
+        && data.keys().hasAll(['name', 'email', 'createdAt'])
+        && data.name is string
+        && data.name.size() > 0
+        && data.email is string
+        && data.email.size() > 0
+        && data.createdAt is timestamp;
+    }
+
+    function validAnnouncement(data) {
+      return data.keys().hasOnly(['title', 'body', 'publishedAt'])
+        && data.keys().hasAll(['title', 'body', 'publishedAt'])
+        && data.title is string
+        && data.title.size() > 0
+        && data.body is string
+        && data.body.size() > 0
+        && data.publishedAt is timestamp;
+    }
+
+    function validCourse(data) {
+      return data.keys().hasOnly(['code', 'title', 'instructor', 'description'])
+        && data.keys().hasAll(['code', 'title', 'instructor', 'description'])
+        && data.code is string
+        && data.code.size() > 0
+        && data.title is string
+        && data.title.size() > 0
+        && data.instructor is string
+        && data.description is string;
+    }
+
+    function validClassSchedule(data) {
+      return data.keys().hasOnly([
+          'studentId',
+          'courseCode',
+          'courseTitle',
+          'day',
+          'startTime',
+          'endTime',
+          'room'
+        ])
+        && data.keys().hasAll([
+          'studentId',
+          'courseCode',
+          'courseTitle',
+          'day',
+          'startTime',
+          'endTime',
+          'room'
+        ])
+        && data.studentId is string
+        && data.studentId.size() > 0
+        && data.courseCode is string
+        && data.courseCode.size() > 0
+        && data.courseTitle is string
+        && data.day is string
+        && data.day.size() > 0
+        && data.startTime is string
+        && data.startTime.size() > 0
+        && data.endTime is string
+        && data.endTime.size() > 0
+        && data.room is string;
+    }
+
+    match /users/{userId} {
+      allow get: if signedIn() && (request.auth.uid == userId || isAdmin());
+      allow list: if isAdmin();
+
+      allow create: if signedIn()
+        && request.auth.uid == userId
+        && validProfile(request.resource.data)
+        && request.resource.data.email == request.auth.token.email;
+
+      allow update: if validProfile(request.resource.data)
+        && request.resource.data.createdAt == resource.data.createdAt
+        && (isAdmin()
+          || (signedIn()
+            && request.auth.uid == userId
+            && request.resource.data.diff(resource.data).affectedKeys()
+              .hasOnly(['name', 'email'])));
+
+      allow delete: if isAdmin()
+        || (signedIn() && request.auth.uid == userId);
+    }
+
+    match /announcements/{announcementId} {
+      allow get, list: if signedIn();
+      allow create, update: if isAdmin()
+        && validAnnouncement(request.resource.data);
+      allow delete: if isAdmin();
+    }
+
+    match /courses/{courseId} {
+      allow get, list: if signedIn();
+      allow create, update: if isAdmin()
+        && validCourse(request.resource.data);
+      allow delete: if isAdmin();
+    }
+
+    match /class_schedule/{scheduleId} {
+      allow get, list: if isAdmin()
+        || (signedIn() && resource.data.studentId == request.auth.uid);
+      allow create, update: if isAdmin()
+        && validClassSchedule(request.resource.data);
+      allow delete: if isAdmin();
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
