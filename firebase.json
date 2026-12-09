@@ -1,1 +1,39 @@
-{"firestore":{"rules":"firestore.rules"},"flutter":{"platforms":{"android":{"default":{"projectId":"tesk-abf92","appId":"1:1003382147911:android:71cd4a9f056b2a1b655a62","fileOutput":"android/app/google-services.json"}},"dart":{"lib/firebase_options.dart":{"projectId":"tesk-abf92","configurations":{"android":"1:1003382147911:android:71cd4a9f056b2a1b655a62","web":"1:1003382147911:web:d758064d9e8c3893655a62"}}}}}}
+{
+  "firestore": {
+    "rules": "firestore.rules"
+  },
+  "hosting": {
+    "public": "build/web",
+    "ignore": [
+      "firebase.json",
+      "**/.*",
+      "**/node_modules/**"
+    ],
+    "rewrites": [
+      {
+        "source": "**",
+        "destination": "/index.html"
+      }
+    ]
+  },
+  "flutter": {
+    "platforms": {
+      "android": {
+        "default": {
+          "projectId": "tesk-abf92",
+          "appId": "1:1003382147911:android:71cd4a9f056b2a1b655a62",
+          "fileOutput": "android/app/google-services.json"
+        }
+      },
+      "dart": {
+        "lib/firebase_options.dart": {
+          "projectId": "tesk-abf92",
+          "configurations": {
+            "android": "1:1003382147911:android:71cd4a9f056b2a1b655a62",
+            "web": "1:1003382147911:web:d758064d9e8c3893655a62"
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,11 +1,11 @@
 {
-    "name": "abdi",
-    "short_name": "abdi",
+    "name": "East Africa University Student Portal",
+    "short_name": "EAU Portal",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",
     "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "description": "East Africa University student portal",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [
